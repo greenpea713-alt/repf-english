@@ -1,87 +1,35 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="fs-md">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Easy REPF English · 14~23강 자막·슬라이드</title>
-<style>
-  :root{
-    --bg:#f6f7f4; --card:#fff; --ink:#1f2a24; --sub:#5d6b63; --line:#e3e7e1;
-    --accent:#2f7d5b; --accent-soft:#e6f2ec; --ko:#3f4f82; --ko-soft:#eef1f9; --done:#c9a227; --cap:#fbfcfa;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#141816; --card:#1c211e; --ink:#e7ece8; --sub:#9aa79f; --line:#2c332f;
-      --accent:#5cc095; --accent-soft:#203a2e; --ko:#b3bfee; --ko-soft:#232a3d; --done:#e0bd4a; --cap:#181d1a;
-    }
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:120px}
-  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
-  .top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
-  .top-inner{max-width:860px;margin:0 auto;padding:12px 16px 6px}
-  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-  h1{font-size:1.1rem;margin:0}
-  h1 span{color:var(--accent)}
-  .controls{display:flex;gap:6px;flex-wrap:wrap}
-  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;font-size:.82rem;cursor:pointer}
-  .btn:hover{border-color:var(--accent)}
-  .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;-webkit-overflow-scrolling:touch}
-  .chips a{flex:0 0 auto;min-width:36px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--card);
-    border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.82rem;font-weight:600}
-  .chips a:hover{border-color:var(--accent);color:var(--accent)}
-  .chips a.done{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-  main{max-width:860px;margin:0 auto;padding:16px 16px 60px}
-  .hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
-  .hero h2{margin:0 0 2px;font-size:1.3rem}
-  .hero p{margin:4px 0;color:var(--sub);font-size:.9rem}
-  section.seg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
-  section.seg.is-done{border-color:var(--done)}
-  .num{font-size:.78rem;color:var(--sub)}
-  h3{margin:2px 0 12px;font-size:1.12rem;line-height:1.4}
-  .label{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--accent);margin:16px 0 6px}
-  .cap{background:var(--cap);border:1px solid var(--line);border-radius:10px;padding:6px 16px}
-  .cap p{margin:10px 0;font-size:1rem}
-  .sp{color:var(--accent);font-weight:700}
-  .ko{background:var(--ko-soft);color:var(--ko);border-radius:10px;padding:9px 13px;margin-top:6px;font-size:.94rem}
-  body.hide-ko .ko{color:transparent;background:repeating-linear-gradient(45deg,var(--ko-soft),var(--ko-soft) 8px,var(--line) 8px,var(--line) 16px);cursor:pointer;user-select:none}
-  body.hide-ko .ko.peek{color:var(--ko);background:var(--ko-soft)}
-  .expr{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:12px 0}
-  .term{font-weight:700;color:var(--accent)}
-  .term small{font-weight:400;color:var(--sub);margin-left:6px;font-size:.85rem}
-  .en{margin:2px 0 0}
-  .speak,.done-btn,.read-all{display:none}
-  .js.tts .speak{display:inline;border:0;background:none;cursor:pointer;font-size:.95rem;padding:0 4px}
-  .js .done-btn,.js.tts .read-all{display:inline-block}
-  .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
-  .foot a{font-size:.82rem;color:var(--sub)}
-
-  .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch}
-  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer}
-  .tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .tab small{font-weight:400;opacity:.8;margin-left:4px}
-  .js .sess{display:none}
-  .js .sess.on{display:block}
-  .tg{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:800;color:var(--sub);padding:0 2px 0 6px}
-  .pt .en{margin:0}
-  .intro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:.88rem;color:var(--sub)}
-  .intro b{color:var(--ink)}
-</style>
+<meta name="description" content="Yale Renewable Energy Project Finance 강의 14~23강 자막·슬라이드로 공부하는 REPF 영어 스튜디오. 표현 카드, 퀴즈, 본문 듣기, 형광펜, 2인 프로필.">
+<meta name="theme-color" content="#f7f6f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="REPF English">
+<link rel="stylesheet" href="repf.css">
 </head>
 <body>
-<div class="top"><div class="top-inner">
-  <div class="row">
-    <h1>Easy <span>REPF</span> English · 14~23강</h1>
-    <div class="controls">
-      <button class="btn" id="koBtn" type="button">한글 번역 가리기</button>
-      <span class="btn" id="prog" style="cursor:default">완료 0 / 186</span>
+<header class="top" id="top">
+  <div class="top-inner">
+    <div class="row">
+      <h1>Easy <span>REPF</span> English<small>14~23강</small></h1>
+      <div class="controls">
+        <button class="ibtn" id="srchBtn" type="button" aria-label="검색" title="검색">🔍</button>
+        <button class="ibtn" id="ttsBtn" type="button" aria-label="본문 듣기" aria-pressed="false" title="본문 듣기">🔊</button>
+        <button class="ibtn" id="blindBtn" type="button" aria-label="암기 가리기" aria-pressed="false" title="암기 가리기">🙈</button>
+        <button class="ibtn" id="setBtn" type="button" aria-label="설정" title="설정">⚙️</button>
+      </div>
     </div>
+    <nav class="tabs" aria-label="강의 선택"><span class="tg">강의 자막</span><button class="tab" type="button" data-key="S17">17강</button><button class="tab" type="button" data-key="R5">R5</button><button class="tab" type="button" data-key="S18">18강</button><button class="tab" type="button" data-key="S19">19강</button><button class="tab" type="button" data-key="S20">20강</button><button class="tab" type="button" data-key="R6">R6</button><button class="tab" type="button" data-key="R7">R7</button><span class="tg">슬라이드 요약</span><button class="tab" type="button" data-key="L14">14강</button><button class="tab" type="button" data-key="L15">15강</button><button class="tab" type="button" data-key="L16">16강</button><button class="tab" type="button" data-key="L17">17강</button><button class="tab" type="button" data-key="L18">18강</button><button class="tab" type="button" data-key="L19">19강</button><button class="tab" type="button" data-key="L20">20강</button><button class="tab" type="button" data-key="L21">21강</button><button class="tab" type="button" data-key="L22">22강</button><button class="tab" type="button" data-key="L23">23강</button></nav>
+    <nav class="chips" id="chips" aria-label="구간 이동"></nav>
+    <div id="gamebar" class="gamebar" role="button" tabindex="0" aria-label="성장·마스터리 열기"></div>
   </div>
-  <nav class="tabs"><span class="tg">강의 자막</span><button class="tab" type="button" data-key="S17">17강</button><button class="tab" type="button" data-key="R5">R5</button><button class="tab" type="button" data-key="S18">18강</button><button class="tab" type="button" data-key="S19">19강</button><button class="tab" type="button" data-key="S20">20강</button><button class="tab" type="button" data-key="R6">R6</button><button class="tab" type="button" data-key="R7">R7</button><span class="tg">슬라이드 요약</span><button class="tab" type="button" data-key="L14">14강</button><button class="tab" type="button" data-key="L15">15강</button><button class="tab" type="button" data-key="L16">16강</button><button class="tab" type="button" data-key="L17">17강</button><button class="tab" type="button" data-key="L18">18강</button><button class="tab" type="button" data-key="L19">19강</button><button class="tab" type="button" data-key="L20">20강</button><button class="tab" type="button" data-key="L21">21강</button><button class="tab" type="button" data-key="L22">22강</button><button class="tab" type="button" data-key="L23">23강</button></nav>
-  <nav class="chips" id="chips"></nav>
-</div></div>
+</header>
+
 <main>
 <div class="intro"><b>17강 → 리시테이션 5 → 18강 → 19강 → 20강 → 리시테이션 6 → 리시테이션 7</b> 순서로 묶은 <b>강의 자막</b>과, 14~23강 <b>슬라이드 요약</b>이 있습니다. 위 탭으로 고르고, 숫자 칩으로 구간을 이동하세요. 🔊는 영어 듣기, '완료 표시'는 이 브라우저에 저장됩니다.</div>
 <div class="sess" id="S17" data-key="S17" data-chip="17강" data-n="16">
@@ -4461,64 +4409,92 @@
 </section>
 </div>
 </main>
-<script>
-(function(){
-  try{
-    var body=document.body; body.classList.add("js");
-    var canSpeak=("speechSynthesis" in window); if(canSpeak) body.classList.add("tts");
-    function load(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
-    function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
-    function say(t){ if(!canSpeak) return; speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="en-US"; u.rate=0.92; speechSynthesis.speak(u); }
 
-    var koBtn=document.getElementById("koBtn"), hideKo=load("repfAll_hideKo",false);
-    function applyKo(){ body.classList.toggle("hide-ko",hideKo); koBtn.textContent=hideKo?"한글 번역 보이기":"한글 번역 가리기"; koBtn.classList.toggle("on",hideKo);
-      if(!hideKo) document.querySelectorAll(".ko.peek").forEach(function(el){el.classList.remove("peek");}); }
-    koBtn.addEventListener("click",function(){ hideKo=!hideKo; save("repfAll_hideKo",hideKo); applyKo(); }); applyKo();
+<div class="thumbwrap" aria-hidden="true"></div>
+<div id="thumb" class="thumb" role="navigation" aria-label="학습 모드">
+  <button type="button" data-mode="read" aria-pressed="true">📖 강의</button>
+  <button type="button" data-mode="cards" aria-pressed="false">🗂️ 표현 카드</button>
+  <button type="button" data-mode="quiz" aria-pressed="false">⚡ 퀴즈</button>
+  <span class="div"></span>
+  <button type="button" class="ibtn" id="thumbTop" aria-label="맨 위로">↑</button>
+</div>
 
-    var done=load("repfAll_done",{});
-    var sessEls=[].slice.call(document.querySelectorAll(".sess"));
-    var tabs=[].slice.call(document.querySelectorAll(".tab"));
-    var chips=document.getElementById("chips");
-    var cur=load("repfAll_cur", sessEls[0].getAttribute("data-key"));
-    if(!document.getElementById(cur)) cur=sessEls[0].getAttribute("data-key");
+<div id="gv" class="gview" role="dialog" aria-label="성장 · 마스터리">
+  <div class="gv-top">
+    <button class="gv-back" id="gvBack" type="button"><span aria-hidden="true">←</span> 노트 돌아가기</button>
+    <span class="gv-tag">🎮 성장 · 마스터리</span>
+    <div class="profbar" id="gvProf"></div>
+  </div>
+  <div id="gvBody" class="gv-body"></div>
+</div>
 
-    function paint(){
-      var all=0, total=0;
-      document.querySelectorAll("section.seg").forEach(function(s){
-        var k=s.getAttribute("data-k"), on=!!done[k]; total++; if(on) all++;
-        s.classList.toggle("is-done",on);
-        var b=s.querySelector(".done-btn"); b.textContent=on?"★ 완료됨":"완료 표시"; b.classList.toggle("on",on);
-        var c=chips.querySelector('a[href="#'+k+'"]'); if(c) c.classList.toggle("done",on);
-      });
-      tabs.forEach(function(t){
-        var key=t.getAttribute("data-key"), el=document.getElementById(key), n=+el.getAttribute("data-n"), d=0;
-        for(var i=1;i<=n;i++) if(done[key+"-"+i]) d++;
-        t.innerHTML=el.getAttribute("data-chip")+"<small>"+d+"/"+n+"</small>";
-      });
-      document.getElementById("prog").textContent="전체 완료 "+all+" / "+total;
-    }
-    function show(key, scroll){
-      cur=key; save("repfAll_cur",key);
-      sessEls.forEach(function(e){ e.classList.toggle("on", e.id===key); });
-      tabs.forEach(function(t){ t.classList.toggle("on", t.getAttribute("data-key")===key); });
-      var n=+document.getElementById(key).getAttribute("data-n"), h="";
-      for(var i=1;i<=n;i++) h+='<a href="#'+key+'-'+i+'">'+i+'</a>';
-      chips.innerHTML=h; paint();
-      if(scroll) window.scrollTo(0,0);
-    }
-    tabs.forEach(function(t){ t.addEventListener("click",function(){ show(t.getAttribute("data-key"),true); }); });
+<div id="cardsView" class="panel" role="dialog" aria-label="표현 카드">
+  <div class="panel-top">
+    <button class="gv-back" type="button" data-close="cards"><span aria-hidden="true">←</span> 노트</button>
+    <h2>🗂️ 표현 카드</h2>
+    <span class="gv-tag" id="cardCount"></span>
+  </div>
+  <div class="panel-body">
+    <div class="cfilters" id="cardFilters">
+      <button class="cf on" type="button" data-cfilter="all">전체</button>
+      <button class="cf" type="button" data-cfilter="sess">현재 강의</button>
+      <button class="cf" type="button" data-cfilter="star">★ 저장</button>
+      <button class="cf" type="button" data-cfilter="weak">미숙달</button>
+    </div>
+    <div class="card-meta"><span id="cardMeta"></span><span id="cardFilterName"></span></div>
+    <div class="fcard" id="fcard"></div>
+    <div class="card-btns">
+      <button class="cb spk" type="button" id="cardSpk" aria-label="발음 듣기">🔊</button>
+      <button class="cb no" type="button" id="cardNo">🔁 다시 볼래요</button>
+      <button class="cb ok" type="button" id="cardOk">✅ 알아요 +XP</button>
+    </div>
+    <p class="gv-hint" style="margin-top:10px">카드를 탭하면 뜻과 예문이 보여요. ‘알아요’를 누르면 숙달 단계가 올라가고 XP를 받아요(맞힌 카드를 다시 풀어도 XP는 처음 넘어선 단계에서만).</p>
+  </div>
+</div>
 
-    document.addEventListener("click",function(e){
-      var t=e.target; if(!t.closest) return;
-      var ko=t.closest(".ko"); if(ko && hideKo){ ko.classList.toggle("peek"); return; }
-      var sp=t.closest(".speak"); if(sp){ var p=sp.closest(".expr").querySelector(".en"); if(p) say(p.textContent.replace("🔊","")); return; }
-      var all=t.closest(".read-all"); if(all){ var cap=all.closest("section").querySelector(".cap"); if(cap) say(cap.textContent.replace(/\s+/g," ").trim()); return; }
-      var db=t.closest(".done-btn"); if(db){ var k=db.closest("section").getAttribute("data-k"); done[k]=!done[k]; save("repfAll_done",done); paint(); }
-    });
-    var h=(location.hash||"").replace("#","").split("-")[0];
-    show(document.getElementById(h)?h:cur,false);
-  }catch(err){}
-})();
-</script>
+<div id="quizView" class="panel" role="dialog" aria-label="퀴즈">
+  <div class="panel-top">
+    <button class="gv-back" type="button" data-close="quiz"><span aria-hidden="true">←</span> 노트</button>
+    <h2>⚡ 퀴즈</h2>
+    <span class="gv-tag" id="qzBadge"></span>
+  </div>
+  <div class="panel-body">
+    <div class="cfilters" id="quizFilters">
+      <button class="cf on" type="button" data-qfilter="all">전체</button>
+      <button class="cf" type="button" data-qfilter="sess">현재 강의</button>
+      <button class="cf" type="button" data-qfilter="star">★ 저장</button>
+      <button class="cf" type="button" data-qfilter="wrong">오답 노트</button>
+    </div>
+    <div class="q-stats" id="quizStats"></div>
+    <div id="quizBox"></div>
+  </div>
+</div>
+
+<div id="sheet" class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-bg"></div>
+  <div class="sheet-card">
+    <div class="sheet-head"><b id="sheetTitle"></b><button id="sheetClose" class="ibtn sm" type="button" aria-label="닫기">✕</button></div>
+    <div id="sheetBody" class="sheet-body"></div>
+  </div>
+</div>
+
+<div id="ttsbar" class="ttsbar" role="region" aria-label="본문 듣기">
+  <span class="tb-cv" id="tbCv" aria-hidden="true"></span>
+  <div class="tb-tx"><b>🔊 본문 듣기</b><span id="tbLine">—</span></div>
+  <button class="pbt play" id="tbPlay" type="button" aria-label="재생·일시정지">▶</button>
+  <button class="pbt" id="tbNext" type="button" aria-label="다음 문장">⏭</button>
+  <button class="pbt" id="tbSpd" type="button" aria-label="배속">1×</button>
+  <button class="pbt x" id="tbX" type="button" aria-label="닫기">✕</button>
+</div>
+
+<div id="selBar" class="selbar" role="toolbar" aria-label="선택 도구">
+  <button type="button" id="hlAdd">🖍️ 형광펜</button>
+  <button type="button" id="hlDel">🗑️ 지우기</button>
+  <button type="button" id="hlClose" aria-label="닫기">✕</button>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="repf-app.js"></script>
 </body>
 </html>
