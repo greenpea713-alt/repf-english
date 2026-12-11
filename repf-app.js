@@ -1336,6 +1336,12 @@
     /* 형광펜 선택 */
     document.addEventListener('mouseup', function () { setTimeout(showSelBar, 8); });
     document.addEventListener('touchend', function () { setTimeout(showSelBar, 150); });
+    /* 키보드 선택·길게 눌러 선택에도 도구가 뜨도록 */
+    var selChT = 0;
+    document.addEventListener('selectionchange', function () {
+      clearTimeout(selChT);
+      selChT = setTimeout(showSelBar, 260);
+    });
     var sb2 = $('#selBar');
     if (sb2) {
       sb2.addEventListener('click', function (e) {
