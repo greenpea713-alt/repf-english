@@ -67,11 +67,11 @@ h1 small{font-size:.68rem;font-weight:600;color:var(--sub);margin-left:2px}
   border-radius:var(--r-chip);padding:2px 8px;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
 .gpill b{color:var(--ink);font-weight:800}
 .gpill.xp{background:var(--lilac-soft);border-color:#ddd6f4;color:var(--lilac)}
-.gpill.done{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.gpill.done{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);margin-left:auto}
 .gpill.prof{background:var(--amber-soft);border-color:#eeddc8;color:var(--amber);cursor:pointer;max-width:7.5em;
   overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:1.5}
 .gpill.prof:active{transform:scale(.96)}
-.gbar{flex:1 1 auto;height:6px;min-width:26px;border-radius:999px;background:#eceade;overflow:hidden}
+.gbar{flex:0 1 190px;height:6px;min-width:26px;border-radius:999px;background:#eceade;overflow:hidden}
 .gbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),#5cae86);transition:width .35s}
 .gbar.full i{background:linear-gradient(90deg,#caa62c,#e2c45a)}
 .gamebar .chev{flex:none;color:#b9b5a6;font-size:.72rem}
@@ -164,6 +164,20 @@ mark.hl{background:linear-gradient(180deg,rgba(255,255,255,0) 14%,#ffe9a3 14%,#f
 .toc-star{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .toc-star a{font-size:.78rem;text-decoration:none;color:var(--amber);background:var(--amber-soft);border:1px solid #eeddc8;
   border-radius:var(--r-chip);padding:2px 9px}
+
+
+/* ── 보충 슬라이드 덱 구간 ───────────────── */
+.pts{margin:4px 0 2px;padding-left:18px;font-size:.92rem;color:var(--body)}
+.pts li{margin:5px 0;line-height:1.6}
+.pts .pk-ko{display:block;font-size:.84rem;color:var(--sub);margin-top:1px}
+.ko p{margin:6px 0}
+.ko p:first-child{margin-top:0}
+.ko p:last-child{margin-bottom:0}
+.decklink{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;font-weight:700;color:var(--accent);
+  background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:var(--r-chip);padding:5px 12px;
+  text-decoration:none;margin-top:4px}
+.decklink:hover{background:#dbeee5}
+.intro .decklink{margin:6px 0 0}
 
 /* ── 하단 플로팅 엄지 바 ─────────────────── */
 .thumbwrap{position:fixed;left:0;right:0;bottom:0;height:74px;pointer-events:none;
