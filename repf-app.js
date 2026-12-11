@@ -1550,6 +1550,24 @@
     setTimeout(go, 40);
   }
 
+  /* ─────────────── 해시(#S17-1, #B16-3) 이동 ─────────────── */
+  function handleHash() {
+    var h = (location.hash || '').replace('#', '');
+    if (!h) return false;
+    if (IDX.map[h]) { show(IDX.map[h].sess, false); return true; }
+    var sess = h.split('-')[0];
+    if (IDX.bySess[sess]) { show(sess, false); return true; }
+    return false;
+  }
+  function scrollToHash() {
+    var h = (location.hash || '').replace('#', '');
+    if (!h) return;
+    var el = document.getElementById(h);
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - ($('#top') ? $('#top').offsetHeight + 8 : 120);
+    window.scrollTo({ top: Math.max(0, top) });
+  }
+
   /* ─────────────── 시작 ─────────────── */
   function init() {
     document.body.classList.add('js');
@@ -1564,6 +1582,10 @@
     applyUserUI();
     paintGame();
     applyBlind(); applyFs();
+    if (handleHash()) setTimeout(scrollToHash, 80);
+    window.addEventListener('hashchange', function () {
+      if (handleHash()) setTimeout(scrollToHash, 40);
+    });
     /* 외부에서 확인할 수 있는 최소 핸들 */
     window.__REPF = {
       state: function () { return ST; }, idx: IDX, prof: PROF,
