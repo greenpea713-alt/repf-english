@@ -1441,7 +1441,17 @@
           var u = inp.getAttribute('data-name');
           var v = String(inp.value || '').trim().slice(0, 10);
           PROF.names[u] = v || (u === 'u1' ? '유민' : '친구');
-          saveProf(); paintGame(); if (gvOpen()) gvRender();
+          saveProf(); paintGame();
+          var card = inp.closest('.profcard');
+          if (card) {
+            var bb = card.querySelector('.pi b');
+            if (bb) {
+              var gx2 = read(keyFor(u, 'repfGame'), null);
+              var lv2 = levelOf(gx2 && gx2.xp ? gx2.xp : 0);
+              bb.textContent = PROF.names[u] + ' · Lv.' + (lv2.i + 1);
+            }
+          }
+          if (gvOpen()) gvRender();
           toast('이름을 ‘' + uname(u) + '’(으)로 바꿨어요');
           return;
         }
