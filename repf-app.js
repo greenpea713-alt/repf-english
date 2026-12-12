@@ -277,7 +277,7 @@
   }
   function paintProg() {
     var p = $('#prog');
-    if (p) p.textContent = '완료 ' + num(doneCount()) + ' / ' + num(IDX.segs.length);
+    if (p) p.innerHTML = '<span class="cl">완료 </span>' + num(doneCount()) + ' / ' + num(IDX.segs.length);
   }
   function paint() {
     IDX.segs.forEach(paintSeg);

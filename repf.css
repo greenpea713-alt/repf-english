@@ -211,10 +211,13 @@ mark.hl{background:var(--hl);color:inherit;border-radius:3px;padding:0 .5px;curs
 
 @media (max-width:520px){
   .top-inner{padding:7px 12px 0}
-  h1{font-size:.97rem}
-  .count{font-size:.68rem}
-  .btn{padding:4px 9px;font-size:.76rem}
-  .ibtn{width:29px;height:29px;border-radius:9px;font-size:.88rem}
+  .row{flex-wrap:nowrap}
+  h1{font-size:.94rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .count{font-size:.66rem}
+  .count .cl{display:none}
+  .controls{gap:4px}
+  .btn{padding:4px 8px;font-size:.74rem}
+  .ibtn{width:28px;height:28px;border-radius:9px;font-size:.86rem}
   main{padding:10px 10px 56px}
   section.seg{padding:14px 14px}
   .hero{padding:13px 14px}
