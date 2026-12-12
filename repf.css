@@ -444,3 +444,9 @@ mark.hl{background:linear-gradient(180deg,rgba(255,255,255,0) 14%,#ffe9a3 14%,#f
   .pk-wrap.study .pk-char,.pk-lids i,.pk-hl,.pk-hr{animation:none}
   html{scroll-behavior:auto}
 }
+
+/* ── 2026-12 업그레이드: 오늘 복습 · 이전 문장 ── */
+.gpill.due{background:#fff3e6;border-color:#f3d6b5;color:#b4621b;cursor:pointer}
+.gpill.due:active{transform:scale(.96)}
+.cf .cnt{display:inline-block;min-width:1.4em;margin-left:3px;padding:0 5px;border-radius:999px;background:#f08a24;color:#fff;font-size:.72em;line-height:1.5;text-align:center}
+.cf.on .cnt{background:#fff;color:var(--accent)}

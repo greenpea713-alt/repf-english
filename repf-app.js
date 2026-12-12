@@ -65,7 +65,8 @@
     var cur = read(LS('repfAll_cur'), null);
     ST = {
       done: done, hideKo: !!read(LS('repfAll_hideKo'), false), cur: typeof cur === 'string' ? cur : null,
-      game: g, expr: expr, star: star, notes: notes, marks: marks, wrong: wrong, cfg: cfg
+      game: g, expr: expr, star: star, notes: notes, marks: marks, wrong: wrong, cfg: cfg,
+      last: (function () { var l = read(LS('repfLast'), null); return typeof l === 'string' ? l : null; })()
     };
   }
   function saveDone() { write(LS('repfAll_done'), ST.done); }
@@ -78,6 +79,7 @@
   function saveMarks() { write(LS('repfMarks'), ST.marks); }
   function saveWrong() { write(LS('repfWrong'), ST.wrong); }
   function saveCfg() { write(LS('repfCfg'), ST.cfg); }
+  function saveLast() { write(LS('repfLast'), ST.last); }
 
   /* ─────────────── 콘텐츠 색인 ─────────────── */
   var IDX = { sess: [], segs: [], exprs: [], slides: [], map: {}, bySess: {} };
@@ -242,6 +244,40 @@
   }
 
   function masteryOf(id) { var r = ST.expr[id]; if (!r) return 0; var s = r.st || 0; return s > 4 ? 4 : s; }
+
+  /* ─────────────── 간격 반복(복습 일정) ───────────────
+     맞힐 때마다 다음 복습까지 간격이 1→3→7→16→35일로 늘고, 틀리면 10분 뒤 다시 나온다.
+     예전 기록(due 없음)은 마지막으로 본 시각 + 간격으로 계산한다. */
+  var DAY = 86400000, IVL = [0, 1, 3, 7, 16, 35];
+  function ivlDays(reps) { return IVL[Math.min(Math.max(reps || 0, 0), IVL.length - 1)]; }
+  function dueOf(r) {
+    if (!r) return 0;
+    if (typeof r.due === 'number') return r.due;
+    if (!r.seen) return 0;
+    return (r.reps || 0) > 0 ? r.seen + ivlDays(r.reps) * DAY : r.seen + 600000;
+  }
+  function endOfToday() { var d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); }
+  function isDue(id) { var r = ST.expr[id]; if (!r || !r.seen) return false; return dueOf(r) <= endOfToday(); }
+  function dueCount() { var n = 0; IDX.exprs.forEach(function (o) { if (isDue(o.id)) n++; }); return n; }
+  function review(o, ok) {
+    var before = masteryOf(o.id);
+    var r = ST.expr[o.id] || { st: 0, reps: 0 };
+    var now = Date.now();
+    if (ok) {
+      r.reps = (r.reps || 0) + 1;
+      r.st = r.reps >= 5 ? 4 : r.reps >= 3 ? 3 : 2;
+      if (r.st < before) r.st = before;
+      r.due = now + ivlDays(r.reps) * DAY;
+    } else {
+      r.st = 1; r.reps = 0;
+      r.due = now + 600000;
+    }
+    r.seen = now;
+    ST.expr[o.id] = r;
+    saveExpr();
+    return { before: before, gain: xpGain(before, masteryOf(o.id)), next: ok ? ivlDays(r.reps) : 0 };
+  }
+  function nextTxt(d) { return d >= 1 ? '다음 복습 ' + d + '일 뒤' : '10분 뒤 다시'; }
   function masteredCount() { var n = 0; IDX.exprs.forEach(function (o) { if (masteryOf(o.id) === 4) n++; }); return n; }
   function xpGain(before, after) {
     if (after <= before) return 0;
@@ -392,11 +428,12 @@
   /* ─────────────── 게임바 ─────────────── */
   function paintGame() {
     var bar = $('#gamebar'); if (!bar) return;
-    var lv = levelOf(ST.game.xp), st = streak(), g = dailyGoal();
+    var lv = levelOf(ST.game.xp), st = streak(), g = dailyGoal(), dn = dueCount();
     bar.innerHTML =
       '<span class="gmk" aria-hidden="true">' + avatarHtml(null, 'study') + '</span>' +
       '<span class="gpill prof" id="profChip" title="한 번 누르면 프로필 전환">👤 ' + esc(uname()) + '</span>' +
       '<span class="gpill" title="연속 학습"><span aria-hidden="true">🔥</span><b>' + st + '</b></span>' +
+      (dn ? '<span class="gpill due" id="dueChip" title="오늘 복습할 표현 — 누르면 복습 카드">🔁<b>' + dn + '</b></span>' : '') +
       '<span class="gbar' + (g.done ? ' full' : '') + '" title="오늘 목표 ' + Math.round(g.p * 100) + '%"><i style="width:' + Math.round(g.p * 100) + '%"></i></span>' +
       '<span class="gpill xp" title="경험치">⚡' + num(ST.game.xp) + ' · Lv.' + (lv.i + 1) + '</span>' +
       '<span class="gpill done" title="완료 구간">✔' + doneCount() + '/' + IDX.segs.length + '</span>' +
@@ -548,6 +585,7 @@
       (stars ? '<div class="gv-sec"><h3>★ 중요 구간</h3><span class="gv-sub">북마크</span></div><div class="gv-list">' + stars + '</div>' : '') +
 
       '<div class="gv-acts">' +
+      '<button class="gv-act" data-go="due"><span class="ae">🔁</span><span class="ax"><b>오늘 복습</b><span>' + (dueCount() ? dueCount() + '개 표현이 복습할 때예요' : '오늘 복습 끝 🎉') + '</span></span></button>' +
       '<button class="gv-act" data-go="cards"><span class="ae">🗂️</span><span class="ax"><b>표현 카드</b><span>' + IDX.exprs.length + '개 표현으로 암기</span></span></button>' +
       '<button class="gv-act" data-go="quiz"><span class="ae">⚡</span><span class="ax"><b>퀴즈</b><span>정답 ' + num(ST.game.right) + ' · 정답률 ' + (ST.game.answered ? accPct() + '%' : '–') + '</span></span></button>' +
       '</div>';
@@ -590,17 +628,29 @@
       if (f === 'sess') return o.sess === sk;
       if (f === 'star') return !!ST.star[o.id];
       if (f === 'weak') return masteryOf(o.id) < 3;
+      if (f === 'due') return isDue(o.id);
       return true;
     });
     return arr;
   }
   function buildDeck() {
-    CARD.list = shuffle(cardPool().slice(0));
+    var pool = shuffle(cardPool().slice(0));
+    /* 복습할 때가 된 카드부터, 그다음 처음 보는 카드 순서로 */
+    var rank = function (o) { return isDue(o.id) ? 0 : !ST.expr[o.id] ? 1 : 2; };
+    pool.sort(function (a, b) { return rank(a) - rank(b); });
+    CARD.list = pool;
+    paintDueCounts();
     CARD.i = 0; CARD.flip = false;
     renderCard();
   }
   function cardLabel(f) {
-    return f === 'sess' ? '현재 강의' : f === 'star' ? '★ 저장' : f === 'weak' ? '미숙달' : '전체';
+    return f === 'sess' ? '현재 강의' : f === 'star' ? '★ 저장' : f === 'weak' ? '미숙달' : f === 'due' ? '오늘 복습' : '전체';
+  }
+  function paintDueCounts() {
+    var n = dueCount();
+    $$('[data-cfilter="due"],[data-qfilter="due"]').forEach(function (b) {
+      b.innerHTML = '🔁 오늘 복습' + (n ? ' <b class="cnt">' + n + '</b>' : '');
+    });
   }
   function renderCard() {
     var meta = $('#cardMeta'), box = $('#fcard'), fname = $('#cardFilterName');
@@ -609,13 +659,15 @@
     if (fname) fname.textContent = cardLabel(CARD.filter);
     if (!CARD.list.length) {
       if (meta) meta.textContent = '';
-      if (box) box.innerHTML = '<div class="fc-face"><span class="fc-hint">' + esc(cardLabel(CARD.filter)) + ' 조건에 카드가 없어요.</span>' +
-        '<span class="fc-src">다른 필터를 골라 보세요.</span></div>';
+      var emp = CARD.filter === 'due'
+        ? '<span class="fc-hint">오늘 복습할 카드를 다 끝냈어요 🎉</span><span class="fc-src">전체나 미숙달 카드로 새 표현을 익혀 보세요.</span>'
+        : '<span class="fc-hint">' + esc(cardLabel(CARD.filter)) + ' 조건에 카드가 없어요.</span><span class="fc-src">다른 필터를 골라 보세요.</span>';
+      if (box) box.innerHTML = '<div class="fc-face">' + emp + '</div>';
       return;
     }
     if (CARD.i >= CARD.list.length) CARD.i = 0;
     var o = CARD.list[CARD.i], st = masteryOf(o.id), sess = IDX.bySess[o.sess];
-    if (meta) meta.textContent = (CARD.i + 1) + ' / ' + CARD.list.length + ' · ' + (MSTXT[st] || '');
+    if (meta) meta.textContent = (CARD.i + 1) + ' / ' + CARD.list.length + ' · ' + (MSTXT[st] || '') + (isDue(o.id) ? ' · 🔁 복습할 때' : '');
     if (box) {
       box.classList.toggle('flip', CARD.flip);
       box.innerHTML = '<div class="fc-inner">' +
@@ -641,24 +693,21 @@
   function gradeCard(ok) {
     if (!CARD.list.length) return;
     var o = CARD.list[CARD.i];
-    var before = masteryOf(o.id);
-    var r = ST.expr[o.id] || { st: 0, reps: 0 };
-    if (ok) {
-      r.reps = (r.reps || 0) + 1;
-      r.st = r.reps >= 5 ? 4 : r.reps >= 3 ? 3 : 2;
-      if (r.st < before) r.st = before;
-    } else { r.st = 1; r.reps = 0; }
-    r.seen = Date.now();
-    ST.expr[o.id] = r;
+    var res = review(o, ok);
     ST.game.cards = (ST.game.cards || 0) + 1;
-    saveExpr();
-    var gain = xpGain(before, masteryOf(o.id));
-    addXp(gain);
+    var gain = res.gain;
+    addXp(gain); saveGame();
     combo(ok);
     CARD.flip = false;
-    CARD.i = (CARD.i + 1) % CARD.list.length;
-    renderCard();
-    if (gain > 0) toast((ok ? '✅ 알아요' : '🔁 다시 볼래요') + ' +' + gain + ' XP');
+    if (CARD.filter === 'due' && ok) {
+      /* 오늘 복습 덱에서는 맞힌 카드를 빼고 진행 */
+      CARD.list.splice(CARD.i, 1);
+      if (CARD.i >= CARD.list.length) CARD.i = 0;
+    } else {
+      CARD.i = (CARD.i + 1) % CARD.list.length;
+    }
+    renderCard(); paintDueCounts(); paintGame();
+    toast((ok ? '✅ 알아요 · ' : '🔁 ') + nextTxt(res.next) + (gain > 0 ? ' · +' + gain + ' XP' : ''));
   }
   function openCards() {
     setMode('cards');
@@ -672,6 +721,7 @@
       if (f === 'sess') return o.sess === sk;
       if (f === 'star') return !!ST.star[o.id];
       if (f === 'wrong') return ST.wrong.indexOf(o.id) >= 0;
+      if (f === 'due') return isDue(o.id);
       return true;
     });
   }
@@ -693,9 +743,11 @@
         '<p class="q-sent">이 조건에 문제가 없어요.</p><p class="q-fb show">필터를 바꾸거나 표현 카드로 먼저 익혀 보세요.</p></div>';
       QZ.o = null; return;
     }
-    /* 아직 숙달하지 않은 표현을 먼저 낸다 */
-    var un = pool.filter(function (o) { return masteryOf(o.id) < 4; });
-    var src = un.length ? un : pool;
+    /* 복습할 때가 된 표현 → 아직 숙달하지 않은 표현 순서로 낸다. 방금 낸 문제는 피한다 */
+    var lastId = QZ.o ? QZ.o.id : null;
+    var dueP = pool.filter(function (o) { return isDue(o.id) && o.id !== lastId; });
+    var un = pool.filter(function (o) { return masteryOf(o.id) < 4 && o.id !== lastId; });
+    var src = dueP.length ? dueP : un.length ? un : pool;
     var o = src[Math.floor(Math.random() * src.length)];
     var type = 'mean';
     if (o.term && hasCloze(o) && (o.mean ? Math.random() < 0.5 : true)) type = 'cloze';
@@ -709,21 +761,24 @@
     var key = type === 'cloze' ? 'term' : 'mean';
     var correct = o[key];
     var seen = {}, opts = [correct];
-    seen[correct] = 1;
-    var guard = 0;
-    while (opts.length < 4 && guard < 700) {
-      guard++;
-      var c = pool[Math.floor(Math.random() * pool.length)];
-      var v = c[key];
-      if (!v || seen[v] || v === correct) continue;
-      seen[v] = 1; opts.push(v);
-    }
+    var norm = function (s) { return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); };
+    seen[norm(correct)] = 1;
+    /* 오답 보기는 같은 강의 표현에서 먼저 뽑아 헷갈릴 만한 보기를 만든다 */
+    var near = shuffle(IDX.exprs.filter(function (c) { return c.sess === o.sess && c.id !== o.id; }));
+    var far = shuffle(pool.slice(0));
+    [near, far].forEach(function (list) {
+      for (var gi = 0; gi < list.length && opts.length < 4; gi++) {
+        var v = list[gi][key], nv = norm(v);
+        if (!v || !nv || seen[nv]) continue;
+        seen[nv] = 1; opts.push(v);
+      }
+    });
     if (opts.length < 4) {
       /* 풀 전체에서 보충 */
       IDX.exprs.forEach(function (c) {
         if (opts.length >= 4) return;
-        var v = c[key]; if (!v || seen[v]) return;
-        seen[v] = 1; opts.push(v);
+        var v = c[key]; if (!v || seen[norm(v)]) return;
+        seen[norm(v)] = 1; opts.push(v);
       });
     }
     shuffle(opts);
@@ -745,7 +800,7 @@
     box.innerHTML = h;
     paintQuizStats();
   }
-  function quizLabel(f) { return f === 'sess' ? '현재 강의' : f === 'star' ? '★ 저장' : f === 'wrong' ? '오답 노트' : '전체'; }
+  function quizLabel(f) { return f === 'sess' ? '현재 강의' : f === 'star' ? '★ 저장' : f === 'wrong' ? '오답 노트' : f === 'due' ? '오늘 복습' : '전체'; }
   function paintQuizStats() {
     var b = $('#quizStats'); if (!b) return;
     var g = ST.game;
@@ -764,22 +819,12 @@
     ST.game.quiz = (ST.game.quiz || 0) + 1;
     ST.game.answered = (ST.game.answered || 0) + 1;
     if (ok) ST.game.right = (ST.game.right || 0) + 1;
-    var before = masteryOf(o.id);
-    var r = ST.expr[o.id] || { st: 0, reps: 0 };
-    if (ok) {
-      r.reps = (r.reps || 0) + 1;
-      r.st = r.reps >= 5 ? 4 : r.reps >= 3 ? 3 : 2;
-      if (r.st < before) r.st = before;
-      var wi = ST.wrong.indexOf(o.id); if (wi >= 0) ST.wrong.splice(wi, 1);
-    } else {
-      r.st = 1; r.reps = 0;
-      if (ST.wrong.indexOf(o.id) < 0) ST.wrong.push(o.id);
-    }
-    r.seen = Date.now();
-    ST.expr[o.id] = r;
-    saveExpr(); saveWrong();
-    var gain = xpGain(before, masteryOf(o.id));
+    var res = review(o, ok), gain = res.gain;
+    if (ok) { var wi = ST.wrong.indexOf(o.id); if (wi >= 0) ST.wrong.splice(wi, 1); }
+    else if (ST.wrong.indexOf(o.id) < 0) ST.wrong.push(o.id);
+    saveWrong();
     addXp(gain);
+    paintDueCounts();
     combo(ok);
     $$('#qOpts .q-opt').forEach(function (b, idx) {
       b.disabled = true;
@@ -793,7 +838,7 @@
         '<div style="margin-top:4px">' + esc(o.term || '') + (o.mean ? ' · ' + esc(o.mean) : '') + '</div>' +
         (o.en ? '<div class="q-ex">' + esc(o.en) + '</div>' : '') +
         (o.ko ? '<div style="margin-top:4px;color:#5b5a52">' + esc(o.ko) + '</div>' : '') +
-        (gain > 0 ? '<div style="margin-top:4px;font-weight:700">+' + gain + ' XP</div>' : '');
+        '<div style="margin-top:4px;font-weight:700">' + nextTxt(res.next) + (gain > 0 ? ' · +' + gain + ' XP' : '') + '</div>';
     }
     if (!ok) QZ.comboN = 0; else QZ.comboN++;
     saveGame(); paintGame(); paintQuizStats();
@@ -831,18 +876,43 @@
 
   /* ─────────────── 본문 듣기 (TTS) ─────────────── */
   var RATES = [0.8, 0.92, 1.0, 1.15, 1.3];
-  var TTS = { on: false, items: [], i: 0, playing: false };
+  /* gen: 지금 읽는 문장의 번호표. 건너뛰기·배속 변경·일시정지 때 번호를 올려서
+     취소된 문장의 onend가 다음 문장을 또 부르는(두 문장씩 건너뛰는) 문제를 막는다. */
+  var TTS = { on: false, items: [], i: 0, playing: false, gen: 0 };
+  var VOICE = null;
   function ttsSupported() {
     return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function';
   }
+  function pickVoice() {
+    if (!ttsSupported()) return;
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      var us = vs.filter(function (v) { return /^en[-_]US/i.test(v.lang); });
+      var en = us.length ? us : vs.filter(function (v) { return /^en/i.test(v.lang); });
+      if (!en.length) { VOICE = null; return; }
+      var pref = ['Samantha', 'Ava', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Allison', 'Alex', 'Zoe', 'Nicky'];
+      var hit = null;
+      for (var i = 0; i < pref.length && !hit; i++) {
+        for (var j = 0; j < en.length; j++) {
+          if (en[j].name.indexOf(pref[i]) >= 0 && !/compact|novelty|whisper|bad news|bells|bubbles|jester|organ|zarvox|trinoids|albert|cellos|boing/i.test(en[j].name)) { hit = en[j]; break; }
+        }
+      }
+      VOICE = hit || en.filter(function (v) { return v.localService; })[0] || en[0];
+    } catch (e) { VOICE = null; }
+  }
+  function utter(t, lang) {
+    var u = new SpeechSynthesisUtterance(String(t).replace(/[🔊🎧]/g, ''));
+    u.lang = lang || 'en-US';
+    if (VOICE && /^en/i.test(u.lang)) u.voice = VOICE;
+    u.rate = ST.cfg.rate || 0.92;
+    return u;
+  }
   function say(t, lang) {
     if (!t || !ttsSupported()) return;
+    if (TTS.on) ttsStop(false);
     try {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(t).replace(/[🔊🎧]/g, ''));
-      u.lang = lang || 'en-US';
-      u.rate = ST.cfg.rate || 0.92;
-      window.speechSynthesis.speak(u);
+      window.speechSynthesis.speak(utter(t, lang));
     } catch (e) {}
   }
   function sentSplit(t) {
@@ -928,17 +998,29 @@
     }
     var line = $('#tbLine');
     if (line) line.textContent = (TTS.i + 1) + '/' + TTS.items.length + ' · ' + it.t;
-    var u = new SpeechSynthesisUtterance(it.t);
-    u.lang = 'en-US'; u.rate = ST.cfg.rate || 0.92;
-    u.onend = function () { if (!TTS.on) return; TTS.i++; speakItem(); };
-    u.onerror = function () { TTS.playing = false; paintTtsPlay(); };
-    try { window.speechSynthesis.speak(u); } catch (e) { ttsStop(false); return; }
+    var g = ++TTS.gen;
+    var u = utter(it.t, 'en-US');
+    u.onend = function () { if (!TTS.on || g !== TTS.gen) return; TTS.i++; speakItem(); };
+    u.onerror = function (ev) {
+      if (g !== TTS.gen) return;
+      var er = ev && ev.error;
+      if (er === 'interrupted' || er === 'canceled') return;
+      TTS.playing = false; paintTtsPlay();
+    };
+    try { window.speechSynthesis.resume(); window.speechSynthesis.speak(u); } catch (e) { ttsStop(false); return; }
     TTS.playing = true; paintTtsPlay();
   }
-  function paintTtsPlay() { var b = $('#tbPlay'); if (b) b.textContent = TTS.playing ? '❚❚' : '▶'; }
+  /* 지금 문장을 끊고 (필요하면 위치를 바꿔) 다시 읽는다. cancel 직후 바로 speak하면
+     크롬에서 소리가 안 나는 경우가 있어 살짝 쉬고 시작한다. */
+  function ttsRestart() {
+    TTS.gen++;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    setTimeout(function () { if (TTS.on && TTS.playing !== 'paused') speakItem(); }, 90);
+  }
+  function paintTtsPlay() { var b = $('#tbPlay'); if (b) b.textContent = TTS.playing === true ? '❚❚' : '▶'; }
   function paintTtsBtn() { var b = $('#ttsBtn'); if (b) b.setAttribute('aria-pressed', TTS.on ? 'true' : 'false'); }
   function ttsStop(done) {
-    TTS.on = false; TTS.playing = false;
+    TTS.on = false; TTS.playing = false; TTS.gen++;
     try { window.speechSynthesis.cancel(); } catch (e) {}
     $$('.tts-now').forEach(function (n) { n.classList.remove('tts-now'); });
     var bar = $('#ttsbar'); if (bar) bar.classList.remove('open');
@@ -1084,7 +1166,7 @@
       app: 'repf-english', v: 1, uid: PROF.active, user: uname(), at: new Date().toISOString(),
       data: {
         done: ST.done, hideKo: ST.hideKo, cur: ST.cur, game: ST.game, expr: ST.expr,
-        star: ST.star, notes: ST.notes, marks: ST.marks, wrong: ST.wrong, cfg: ST.cfg
+        star: ST.star, notes: ST.notes, marks: ST.marks, wrong: ST.wrong, cfg: ST.cfg, last: ST.last
       }
     };
     return JSON.stringify(d, null, 1);
@@ -1103,6 +1185,7 @@
     if (d.notes && typeof d.notes === 'object') ST.notes = d.notes;
     if (d.marks && typeof d.marks === 'object') ST.marks = d.marks;
     if (d.wrong instanceof Array) ST.wrong = d.wrong;
+    if (typeof d.last === 'string') { ST.last = d.last; saveLast(); }
     if (d.cfg && typeof d.cfg === 'object') {
       ST.cfg = d.cfg;
       if (typeof ST.cfg.rate !== 'number') ST.cfg.rate = 0.92;
@@ -1138,7 +1221,9 @@
     if ($('#quizView').classList.contains('open')) { QZ.filter = 'all'; syncFilters(); paintQuizStats(); buildQuestion(); }
     if (gvOpen()) gvRender();
     if (sheetOpen()) openSettings();
+    paintDueCounts();
     toast('👤 ‘' + uname() + '’ 프로필로 전환 — 진도·XP·메모가 따로 저장돼요');
+    if (!$('#cardsView').classList.contains('open') && !$('#quizView').classList.contains('open') && !gvOpen() && !sheetOpen()) setTimeout(resumeLast, 1900);
   }
 
   /* ─────────────── 사용자별 화면 반영 ─────────────── */
@@ -1239,6 +1324,8 @@
       gb.addEventListener('click', function (e) {
         var p = e.target.closest ? e.target.closest('#profChip') : null;
         if (p) { setProfile(otherUid()); return; }
+        var dc = e.target.closest ? e.target.closest('#dueChip') : null;
+        if (dc) { CARD.filter = 'due'; syncFilters(); setMode('cards'); return; }
         openGv();
       });
       gb.addEventListener('keydown', function (e) {
@@ -1358,18 +1445,23 @@
         var b = e.target;
         if (b.closest('#tbPlay')) {
           if (!TTS.on) { ttsStart(); return; }
-          if (TTS.playing) { try { window.speechSynthesis.pause(); } catch (er) {} TTS.playing = false; }
-          else { try { window.speechSynthesis.resume(); } catch (er) {} TTS.playing = true; }
+          /* pause()/resume()는 안드로이드 크롬 등에서 잘 안 먹어서,
+             멈출 때 끊고 다시 누르면 그 문장 처음부터 읽는다 */
+          if (TTS.playing === true) {
+            TTS.playing = 'paused'; TTS.gen++;
+            try { window.speechSynthesis.cancel(); } catch (er) {}
+          } else { TTS.playing = true; ttsRestart(); }
           paintTtsPlay(); return;
         }
-        if (b.closest('#tbNext')) { if (!TTS.on) return; try { window.speechSynthesis.cancel(); } catch (er) {} TTS.i++; speakItem(); return; }
+        if (b.closest('#tbPrev')) { if (!TTS.on) return; TTS.i = Math.max(0, TTS.i - 1); TTS.playing = true; ttsRestart(); return; }
+        if (b.closest('#tbNext')) { if (!TTS.on) return; TTS.i++; TTS.playing = true; ttsRestart(); return; }
         if (b.closest('#tbSpd')) {
           var i = 0;
           for (var j = 0; j < RATES.length; j++) if (Math.abs(RATES[j] - ST.cfg.rate) < 0.001) i = j;
           ST.cfg.rate = RATES[(i + 1) % RATES.length];
           saveCfg();
           var sp = $('#tbSpd'); if (sp) sp.textContent = rstr(ST.cfg.rate);
-          if (TTS.on) { try { window.speechSynthesis.cancel(); } catch (er) {} speakItem(); }
+          if (TTS.on && TTS.playing === true) ttsRestart();
           toast('배속 ' + rstr(ST.cfg.rate));
           return;
         }
@@ -1489,7 +1581,11 @@
         var seg = e.target.closest('[data-seg]');
         if (seg) { var key = seg.getAttribute('data-seg'); closeGv(); setMode('read'); openSeg(key); return; }
         var go = e.target.closest('[data-go]');
-        if (go) { setMode(go.getAttribute('data-go')); return; }
+        if (go) {
+          var gm = go.getAttribute('data-go');
+          if (gm === 'due') { CARD.filter = 'due'; syncFilters(); gm = 'cards'; }
+          setMode(gm); return;
+        }
         var pf = e.target.closest('[data-prof]');
         if (pf) { setProfile(pf.getAttribute('data-prof')); gvRender(); return; }
       });
@@ -1556,6 +1652,32 @@
     setTimeout(go, 40);
   }
 
+  /* ─────────────── 이어 보기: 마지막으로 보던 구간 ─────────────── */
+  var lastT = 0;
+  function trackLast() {
+    var m = document.body.getAttribute('data-mode');
+    if (m && m !== 'read') return;
+    var s = IDX.bySess[ST.cur]; if (!s) return;
+    var topH = $('#top') ? $('#top').offsetHeight : 120;
+    var segs = $$('section.seg', s.el);
+    for (var i = 0; i < segs.length; i++) {
+      var r = segs[i].getBoundingClientRect();
+      if (r.bottom > topH + 80) {
+        var k = segs[i].getAttribute('data-k');
+        if (k !== ST.last) { ST.last = k; saveLast(); }
+        return;
+      }
+    }
+  }
+  function resumeLast() {
+    var k = ST.last, sg = k && IDX.map[k];
+    if (!sg || /-1$/.test(k)) return false;
+    var sess = IDX.bySess[sg.sess];
+    openSeg(k);
+    setTimeout(function () { toast('📍 지난번 보던 곳 — ' + (sess ? sess.chip : '') + ' 구간 ' + k.split('-').pop()); }, 300);
+    return true;
+  }
+
   /* ─────────────── 해시(#S17-1, #B16-3) 이동 ─────────────── */
   function handleHash() {
     var h = (location.hash || '').replace('#', '');
@@ -1588,7 +1710,12 @@
     applyUserUI();
     paintGame();
     applyBlind(); applyFs();
+    pickVoice();
+    if (ttsSupported()) { try { window.speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { window.speechSynthesis.onvoiceschanged = pickVoice; } }
+    paintDueCounts();
     if (handleHash()) setTimeout(scrollToHash, 80);
+    else setTimeout(resumeLast, 120);
+    window.addEventListener('scroll', function () { clearTimeout(lastT); lastT = setTimeout(trackLast, 350); }, { passive: true });
     window.addEventListener('hashchange', function () {
       if (handleHash()) setTimeout(scrollToHash, 40);
     });

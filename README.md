@@ -8,6 +8,9 @@ Yale Renewable Energy Project Finance(REPF) 강의 14~23강 자막·슬라이드
 - **👤 프로필 칩**: 한 번 탭하면 ‘유민’ ↔ ‘친구’ 프로필이 바로 바뀝니다(비밀번호 없음).
   완료 구간, XP·레벨·스트릭·배지, 피클 캐릭터, ★북마크, 📝메모, 🖍️형광펜, 카드 숙달, 퀴즈 오답 노트, 마지막 위치, 가리기 설정이 **프로필별로 따로** 저장됩니다.
 - **하단 바**: 📖 강의 / 🗂️ 표현 카드 / ⚡ 퀴즈
+- **🔁 오늘 복습(간격 반복)**: 맞히면 다음 복습이 1→3→7→16→35일 뒤로 늘고, 틀리면 10분 뒤 다시. 게이미피케이션 바의 🔁 칩을 누르면 복습 카드로 바로 이동
+- **📍 이어 보기**: 마지막으로 보던 구간을 프로필별로 기억해 다음에 열면 그 자리로 이동
+- **본문 듣기**: ⏮ 이전 문장 · ⏯ · ⏭ · 배속. 기기에서 가장 자연스러운 영어 음성을 자동 선택
 - **⚙️ 설정**: 이름 변경, 글자 크기, 기본 듣기 속도, 진도 JSON 내보내기·가져오기
 
 ## 구성
@@ -17,7 +20,7 @@ Yale Renewable Energy Project Finance(REPF) 강의 14~23강 자막·슬라이드
 
 ## 파일
 - `index.html` — 352개 학습 구간(701개 주요 표현, 202개 슬라이드 포인트) 본문
-- `supplement.html` — 원본 슬라이드 덱 뷰어(14.6MB, 첫 로딩이 느릴 수 있음)
+- `supplement.html` — 원본 슬라이드 덱 뷰어(1.2MB). 슬라이드 이미지 150장은 `assets/slides/`로 분리해 보이는 것부터 지연 로딩
 - `repf.css` — 라이트 고정 팔레트(Pickle Design v3 계열)
 - `repf-app.js` — 게이미피케이션·카드·퀴즈·TTS·검색·프로필·백업
 - `assets/chars/*.png` — 공식 자음 피클 14종(투명 PNG), 레벨 잠금 없이 모두 선택 가능
@@ -25,4 +28,4 @@ Yale Renewable Energy Project Finance(REPF) 강의 14~23강 자막·슬라이드
 ## 저장 키
 - 유저 1(유민): 기존 키 그대로 — `repfAll_done`, `repfAll_hideKo`, `repfAll_cur`
 - 유저 2(친구): 같은 키 이름 + `|u2`
-- 공통: `repfProfiles`, `repfGame`, `repfExpr`, `repfStar`, `repfNotes`, `repfMarks`, `repfWrong`, `repfCfg`
+- 공통: `repfProfiles`, `repfGame`, `repfExpr`(복습일 `due` 포함), `repfStar`, `repfNotes`, `repfMarks`, `repfWrong`, `repfCfg`, `repfLast`
