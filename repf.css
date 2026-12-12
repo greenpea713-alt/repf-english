@@ -97,6 +97,9 @@ body.hide-ko .ko.peek *{color:inherit}
 .pts{margin:2px 0;padding-left:20px;font-size:.95rem}
 .pts li{margin:7px 0;line-height:1.65}
 .pts .pk-ko{display:block;font-size:.85rem;color:var(--sub);margin-top:1px}
+body.hide-ko .pts .pk-ko{color:transparent;background:repeating-linear-gradient(45deg,var(--ko-soft),var(--ko-soft) 8px,var(--line) 8px,var(--line) 16px);
+  border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none}
+body.hide-ko .pts .pk-ko.peek{color:var(--sub);background:none}
 
 .expr{border-left:3px solid var(--accent);padding:2px 26px 3px 12px;margin:11px 0;position:relative}
 .term{font-weight:700;color:var(--accent);line-height:1.5}

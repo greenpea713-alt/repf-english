@@ -241,6 +241,7 @@
       b.setAttribute('aria-pressed', ST.hideKo ? 'true' : 'false');
     }
     if (!ST.hideKo) $$('.ko.peek').forEach(function (x) { x.classList.remove('peek'); });
+    if (!ST.hideKo) $$('.pk-ko.peek').forEach(function (x) { x.classList.remove('peek'); });
     if (!ST.cfg.blindEn) $$('.expr.peek').forEach(function (x) { x.classList.remove('peek'); });
   }
   function applyFs() {
@@ -290,6 +291,7 @@
   function show(key, scroll) {
     var s = IDX.bySess[key] || IDX.sess[0];
     key = s.key;
+    if (TTS.on && TTS.seg && IDX.bySeg[TTS.seg] && IDX.bySeg[TTS.seg].sess !== key) ttsStop(false);
     ST.cur = key; save.cur();
     IDX.sess.forEach(function (x) { x.el.classList.toggle('on', x.key === key); });
     $$('.tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-key') === key); });
@@ -700,6 +702,8 @@
       }
       var ko = t.closest('.ko');
       if (ko && ST.hideKo) { ko.classList.toggle('peek'); return; }
+      var pk = t.closest('.pk-ko');
+      if (pk && ST.hideKo) { pk.classList.toggle('peek'); return; }
       var ex2 = t.closest('.expr');
       if (ex2 && ST.cfg.blindEn && !t.closest('.speak') && !t.closest('.exstar')) {
         ex2.classList.toggle('peek'); return;
